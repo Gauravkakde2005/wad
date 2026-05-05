@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h1>TODO AJAX</h1>
+
+    <input type="text" name="" id="userinput">
+    <button onclick="addTask()">Add</button>
+
+    <div id="result"></div>
+    <script>
+        function loadData(){
+
+            const xhr = new XMLHttpRequest();
+            xhr.open("GET","server",true)
+
+            xhr.onload = function(){
+                const tasks = JSON.parse(localStorage.getItem("tasks")) ||[];
+                displayData(tasks);
+            }
+
+            xhr.send();
+        }
+
+        function displayData(tasks){
+            const xhr = new XMLHttpRequest();
+            xhr.open("GET","server",true)
+            html = ``;
+
+            xhr.onload = function(){
+                tasks.forEach((task,index) => {
+                    html += `
+                        ${task}
+                        <button onclick="editTask(${index})">Edit</button>
+                        <button onclick="deleteTask(${index})">delete</button>
+                    `
+                });
+
+                document.getElementById("result").innerHTML = html;
+            }
+
+            xhr.send();
+        }
+
+        function addTask(){
+            const task = document.getElementById("userinput").value;
+
+            const xhr = new XMLHttpRequest();
+            xhr.open("POST","server",true);
+
+            xhr.onload = function(){
+                let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+                tasks.push(task);
+
+                localStorage.setItem("tasks",JSON.stringify(tasks));
+
+                document.getElementById("userinput").value = "";
+                loadData();
+            }
+
+            xhr.send();
+        }
+
+        function deleteTask(index){
+            const xhr = new XMLHttpRequest();
+            xhr.open("DELETE","server",true);
+
+            xhr.onload = function(){
+                const tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+                tasks.splice(index,1);
+
+                localStorage.setItem("tasks",JSON.stringify(tasks));
+                loadData();
+            }
+
+            xhr.send();
+        }
+
+        function editTask(index){
+            let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+    let updated = prompt("Edit task:", tasks[index]);
+
+    if (updated !== null) {
+
+        let xhr = new XMLHttpRequest();
+
+        xhr.open("PUT", "server", true);
+
+        xhr.onload = function () {
+            tasks[index] = updated;
+            localStorage.setItem("tasks", JSON.stringify(tasks));
+
+            loadData();
+        };
+
+        xhr.send();
+    }
+        }
+
+        loadData();
+    </script>
+</body>
+</html>

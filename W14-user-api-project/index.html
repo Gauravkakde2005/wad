@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h1>User List</h1>
+    <ul id="userlist" ></ul>
+
+
+    <script>
+        fetch("/api/users")
+        .then((res)=>{
+           return res.json()
+        })
+        .then((data)=>{
+            const list = document.getElementById("userlist");
+
+            data.forEach((user)=>{
+                const li = document.createElement("li");
+
+                li.textContent = `${user.name} + age : ${user.age}`;
+                list.appendChild(li);
+            })
+        })
+        .catch(err=>{
+            console.log(err)
+        })
+    </script>
+</body>
+</html>

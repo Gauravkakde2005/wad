@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Registration</title>
+</head>
+<body>
+
+<h2>Registration Form</h2>
+
+<form id="registerForm">
+  Name: <input type="text" id="name"><br><br>
+  Email: <input type="text" id="email"><br><br>
+  Mobile: <input type="text" id="mobile"><br><br>
+  DOB: <input type="date" id="dob"><br><br>
+  City: <input type="text" id="city"><br><br>
+  Address: <textarea id="address"></textarea><br><br>
+  Password: <input type="password" id="password"><br><br>
+
+  <button type="submit">Register</button>
+</form>
+
+<p id="msg"></p>
+
+<script>
+document.getElementById("registerForm").addEventListener("submit", function(e) {
+  e.preventDefault();
+
+  let name = document.getElementById("name").value.trim();
+  let email = document.getElementById("email").value.trim();
+  let mobile = document.getElementById("mobile").value.trim();
+  let dob = document.getElementById("dob").value;
+  let city = document.getElementById("city").value.trim();
+  let address = document.getElementById("address").value.trim();
+  let password = document.getElementById("password").value;
+
+  // Validations
+  let emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  let mobileRegex = /^[0-9]{10}$/;
+
+  if (name === "") return showMsg("Name required");
+  if (!emailRegex.test(email)) return showMsg("Invalid email");
+  if (!mobileRegex.test(mobile)) return showMsg("Mobile must be 10 digits");
+  if (dob === "") return showMsg("Select DOB");
+  if (city === "") return showMsg("City required");
+  if (address === "") return showMsg("Address required");
+  if (password.length < 6) return showMsg("Password min 6 chars");
+
+  let user = { name, email, mobile, dob, city, address, password };
+
+  // AJAX POST simulation
+  let xhr = new XMLHttpRequest();
+  xhr.open("POST", "saveUser", true);
+  xhr.onload = function() {
+    let users = JSON.parse(localStorage.getItem("users")) || [];
+    users.push(user);
+    localStorage.setItem("users", JSON.stringify(users));
+
+    showMsg("Registration successful!");
+    document.getElementById("registerForm").reset();
+  };
+  xhr.send(JSON.stringify(user));
+});
+
+function showMsg(msg) {
+  document.getElementById("msg").innerText = msg;
+}
+</script>
+
+</body>
+</html>

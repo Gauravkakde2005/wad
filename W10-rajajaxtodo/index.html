@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AJAX To-Do List</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            margin-top: 40px;
+        }
+        input { padding: 8px; }
+        button { margin: 5px; padding: 6px; }
+        li { margin: 10px; }
+    </style>
+</head>
+
+<body>
+
+<h2>To-Do List (AJAX)</h2>
+
+<input type="text" id="taskInput" placeholder="Enter task">
+<button onclick="addTask()">Add</button>
+
+<ul id="taskList"></ul>
+
+<script>
+
+// 🔹 Load tasks from "server"
+function loadTasks() {
+    let xhr = new XMLHttpRequest();
+
+    xhr.open("GET", "server", true);
+
+    xhr.onload = function () {
+        let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+        displayTasks(tasks);
+    };
+
+    xhr.send();
+}
+
+// 🔹 Display tasks
+function displayTasks(tasks) {
+    let html = "";
+
+    tasks.forEach((task, index) => {
+        html += `
+        <li>
+            ${task}
+            <button onclick="editTask(${index})">Edit</button>
+            <button onclick="deleteTask(${index})">Delete</button>
+        </li>`;
+    });
+
+    document.getElementById("taskList").innerHTML = html;
+}
+
+// 🔹 Add task (AJAX POST simulation)
+function addTask() {
+    let task = document.getElementById("taskInput").value;
+
+    if (task === "") return;
+
+    let xhr = new XMLHttpRequest();
+
+    xhr.open("POST", "server", true);
+
+    xhr.onload = function () {
+        let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+        tasks.push(task);
+        localStorage.setItem("tasks", JSON.stringify(tasks));
+
+        document.getElementById("taskInput").value = "";
+        loadTasks();
+    };
+
+    xhr.send();
+}
+
+// 🔹 Delete task
+function deleteTask(index) {
+    let xhr = new XMLHttpRequest();
+
+    xhr.open("DELETE", "server", true);
+
+    xhr.onload = function () {
+        let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+        tasks.splice(index, 1);
+        localStorage.setItem("tasks", JSON.stringify(tasks));
+
+        loadTasks();
+    };
+
+    xhr.send();
+}
+
+// 🔹 Edit task
+function editTask(index) {
+    let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+    let updated = prompt("Edit task:", tasks[index]);
+
+    if (updated !== null) {
+
+        let xhr = new XMLHttpRequest();
+
+        xhr.open("PUT", "server", true);
+
+        xhr.onload = function () {
+            tasks[index] = updated;
+            localStorage.setItem("tasks", JSON.stringify(tasks));
+
+            loadTasks();
+        };
+
+        xhr.send();
+    }
+}
+
+// 🔹 Initial load
+loadTasks();
+
+</script>
+
+</body>
+</html>
